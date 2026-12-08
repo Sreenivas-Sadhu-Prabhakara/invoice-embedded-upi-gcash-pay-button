@@ -1,0 +1,6 @@
+{
+  "name": "invoice-embedded-upi-gcash-pay-button",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

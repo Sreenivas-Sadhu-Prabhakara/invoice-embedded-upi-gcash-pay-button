@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Invoice with a UPI / QR Ph pay button · Open MSME</title>
+  <meta name="description" content="Make a clean web and PDF invoice with a live UPI pay button (India) or a QR Ph code for GCash, Maya and bank apps (Philippines), plus a payment reference that ties each payment back to its invoice. Free, runs in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Invoice with a UPI / QR Ph pay button · Open MSME">
+  <meta property="og:description" content="Send an invoice the customer can pay in one tap or one scan — UPI in India, QR Ph in the Philippines — with a reference for reconciliation.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">pay invoice</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="wrap">
+        <div class="eyebrow">Finance · India &amp; Philippines</div>
+        <h1>Invoice with a pay button built in</h1>
+        <p class="lede">Send an invoice your customer can pay in one tap or one scan — a UPI link in India, a QR Ph code for GCash, Maya and bank apps in the Philippines — with a reference that ties the payment back to the invoice.</p>
+        <div class="who">
+          <span class="pill">Freelancers &amp; small service firms</span>
+          <span class="pill reg">UPI deep link</span>
+          <span class="pill reg">QR Ph</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <!-- customer view: shown instead of the editor when the page is opened from an invoice link -->
+      <div id="viewer" hidden>
+        <div id="viewdoc"></div>
+        <div class="btnrow noprint">
+          <button class="btn ghost" id="view-print" type="button">Print / Save PDF</button>
+        </div>
+        <p class="fine noprint">This invoice is stored in the link itself, not on a server. Check the payee name in your payment app before you pay. Made with a free Open MSME tool — <a href="./">make your own invoice</a>.</p>
+      </div>
+
+      <div id="editor">
+        <div class="cols calc">
+          <section class="card" id="formcard">
+            <h2>Invoice details</h2>
+            <form id="form" autocomplete="off" novalidate>
+              <div class="field">
+                <span class="lab" id="market-lab">Where your customer pays</span>
+                <div class="seg" role="group" aria-labelledby="market-lab">
+                  <button type="button" data-market="IN" aria-pressed="true">India · UPI</button>
+                  <button type="button" data-market="PH" aria-pressed="false">Philippines · QR Ph</button>
+                </div>
+              </div>
+
+              <h3 class="sub3">You</h3>
+              <div class="field">
+                <label for="f-sname">Business or your name</label>
+                <input type="text" id="f-sname" data-k="seller.name" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="f-saddr">Address <span class="hint">optional</span></label>
+                <textarea id="f-saddr" data-k="seller.address" rows="2" maxlength="400"></textarea>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="f-stax"><span id="taxid-lab">GSTIN</span> <span class="hint">optional</span></label>
+                  <input type="text" id="f-stax" data-k="seller.taxId" maxlength="40">
+                </div>
+                <div class="field">
+                  <label for="f-scontact">Email or phone <span class="hint">optional</span></label>
+                  <input type="text" id="f-scontact" data-k="seller.contact" maxlength="160">
+                </div>
+              </div>
+
+              <h3 class="sub3">How you get paid</h3>
+              <div id="pay-in">
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-pa">Your UPI ID</label>
+                    <input type="text" id="f-pa" data-k="upi.pa" maxlength="320" placeholder="name@bank" inputmode="email" autocapitalize="off" spellcheck="false">
+                  </div>
+                  <div class="field">
+                    <label for="f-pn">Payee name <span class="hint">as your bank shows it</span></label>
+                    <input type="text" id="f-pn" data-k="upi.pn" maxlength="99">
+                  </div>
+                </div>
+                <p class="fine">The pay button is a standard UPI link that opens the customer's own UPI app with your ID, the amount and the reference filled in. Money moves app-to-bank; this page never touches it.</p>
+              </div>
+              <div id="pay-ph" hidden>
+                <div class="field">
+                  <label for="f-qr">Text of your own QR Ph code</label>
+                  <textarea id="f-qr" data-k="qr.payload" rows="4" maxlength="600" spellcheck="false" autocapitalize="off" placeholder="000201…"></textarea>
+                  <p class="fine">Open "receive via QR" in GCash, Maya or your bank app, then read that code with a phone camera or any QR reader and copy the text it shows (it starts with <code>000201</code>). You do this once; it is saved in this browser.</p>
+                </div>
+                <div id="qrsummary" class="summary" aria-live="polite"></div>
+                <label class="check"><input type="checkbox" data-k="qr.amount"> <span>Put the invoice amount in the code, so the customer does not type it</span></label>
+                <label class="check"><input type="checkbox" data-k="qr.reference"> <span>Put the payment reference in the code</span></label>
+                <p class="fine">Your account details in the code are never changed. Wallets differ in how they treat an added amount or reference — scan one invoice with your own app before you send the first one, and untick a box if your app objects.</p>
+              </div>
+
+              <h3 class="sub3">Your customer</h3>
+              <div class="field">
+                <label for="f-cname">Customer name</label>
+                <input type="text" id="f-cname" data-k="customer.name" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="f-caddr">Customer address <span class="hint">optional</span></label>
+                <textarea id="f-caddr" data-k="customer.address" rows="2" maxlength="400"></textarea>
+              </div>
+
+              <h3 class="sub3">This invoice</h3>
+              <div class="row2">
+                <div class="field">
+                  <label for="f-title">Document title</label>
+                  <input type="text" id="f-title" data-k="title" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="f-no">Number</label>
+                  <input type="text" id="f-no" data-k="number" maxlength="40">
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="f-date">Date</label>
+                  <input type="date" id="f-date" data-k="date">
+                </div>
+                <div class="field">
+                  <label for="f-due">Pay by <span class="hint">optional</span></label>
+                  <input type="date" id="f-due" data-k="due">
+                </div>
+              </div>
+
+              <div class="tablewrap">
+                <table class="breakdown edit">
+                  <thead>
+                    <tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Rate (<span class="cursym">₹</span>)</th><th scope="col"><span class="sr">Remove</span></th></tr>
+                  </thead>
+                  <tbody id="lines"></tbody>
+                </table>
+              </div>
+              <div class="btnrow tight">
+                <button class="btn ghost" id="add-line" type="button">Add line</button>
+              </div>
+              <div id="formerrors" class="errors" role="alert" hidden></div>
+
+              <div class="row2 gap-top">
+                <div class="field">
+                  <label for="f-taxlabel">Tax line label <span class="hint">optional</span></label>
+                  <input type="text" id="f-taxlabel" data-k="taxLabel" maxlength="40" placeholder="GST / VAT">
+                </div>
+                <div class="field">
+                  <label for="f-taxrate">Tax rate <span class="hint">check current rules</span></label>
+                  <div class="inp has-suf">
+                    <input type="text" id="f-taxrate" data-k="taxRate" maxlength="10" inputmode="decimal" placeholder="0">
+                    <span class="suf">%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-ref">Payment reference <span class="hint">4–25 letters and digits</span></label>
+                <input type="text" id="f-ref" data-k="ref" maxlength="25" autocapitalize="characters" spellcheck="false">
+                <p class="fine">Made from the invoice number. It travels with the payment where the app allows, and is what "Match payments" below looks for.</p>
+              </div>
+              <div class="field">
+                <label for="f-notes">Notes on the invoice <span class="hint">optional</span></label>
+                <textarea id="f-notes" data-k="notes" rows="2" maxlength="1000"></textarea>
+              </div>
+            </form>
+            <div class="btnrow">
+              <button class="btn ghost" id="new" type="button">New invoice</button>
+              <button class="btn ghost" id="example" type="button">Load example</button>
+            </div>
+          </section>
+
+          <section class="card sticky" id="previewcard">
+            <h2 class="noprint">What your customer sees</h2>
+            <div id="preview"></div>
+            <div class="btnrow noprint">
+              <button class="btn primary" id="copy-link" type="button">Copy invoice link</button>
+              <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+              <button class="btn ghost" id="save" type="button">Save to register</button>
+            </div>
+            <p class="fine noprint" id="status" role="status" aria-live="polite"></p>
+            <div class="field noprint" id="linkbox" hidden>
+              <label for="linkout">Invoice link <span class="hint">send by WhatsApp, Viber, SMS or email</span></label>
+              <textarea id="linkout" rows="3" readonly></textarea>
+            </div>
+          </section>
+        </div>
+
+        <section class="card block" id="register">
+          <h2>Register &amp; reconciliation</h2>
+          <p class="fine" id="reg-summary">No invoices saved yet. "Save to register" keeps a copy in this browser.</p>
+          <div class="tablewrap">
+            <table class="breakdown" id="reg-table" hidden>
+              <thead>
+                <tr><th scope="col">Number</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col" class="num">Total</th><th scope="col">Reference</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr>
+              </thead>
+              <tbody id="reg-rows"></tbody>
+            </table>
+          </div>
+
+          <h3 class="sub3">Match payments</h3>
+          <div class="field">
+            <label for="statement">Paste bank-statement lines, SMS alerts or app notifications — one payment per line</label>
+            <textarea id="statement" rows="4" spellcheck="false" placeholder="UPI/CR/434512345678/RAHUL TRADERS/HDFC/INV2026120042/Payment"></textarea>
+          </div>
+          <div class="btnrow tight">
+            <button class="btn ghost" id="match" type="button">Find payments</button>
+          </div>
+          <div id="match-out" aria-live="polite"></div>
+
+          <h3 class="sub3">Backup</h3>
+          <p class="fine">Everything lives in this browser only. Clearing site data erases it — keep a backup file.</p>
+          <div class="btnrow tight">
+            <button class="btn ghost" id="export" type="button">Download backup</button>
+            <label class="btn ghost filebtn">Restore backup<input type="file" id="import" accept="application/json,.json"></label>
+          </div>
+        </section>
+
+        <section class="prose">
+          <h2>How it works</h2>
+          <p>Fill in the invoice and the right-hand panel shows exactly what your customer will get. <strong>Copy invoice link</strong> gives you a link to send by chat or email: it opens this same page in read-only form with the pay button live. <strong>Print / Save PDF</strong> makes the PDF copy, with the same QR code on it.</p>
+          <p><strong>India.</strong> The button is a UPI deep link — <code>upi://pay</code> with your UPI ID (<code>pa</code>), payee name (<code>pn</code>), the exact amount (<code>am</code>), currency (<code>cu=INR</code>), the reference (<code>tr</code>) and a note that repeats it (<code>tn</code>). On a phone it opens the customer's UPI app with everything filled in; the QR code holds the same link for scanning from a computer screen or paper.</p>
+          <p><strong>Philippines.</strong> QR Ph codes follow the EMV merchant-presented QR format: numbered fields, ending in a checksum. You paste the text of the code your bank or e-wallet already gave you. The tool checks its checksum, shows you the payee name inside it, and makes an invoice-specific copy by setting the amount (field 54) and the reference label (field 62, sub-field 05), then recomputing the checksum (field 63). The account fields are passed through untouched. The customer scans it with GCash, Maya or any bank app that reads QR Ph, or saves the image and uploads it in their app.</p>
+          <p><strong>Reconciliation.</strong> Each invoice gets a short reference made from its number (<code>INV-2026-12-0042</code> → <code>INV2026120042</code>). When money arrives, paste the statement lines or alerts into <em>Match payments</em>: a line that carries a reference is tied to its invoice, the tool tells you whether the invoice amount also appears on that line, and one click marks it paid.</p>
+
+          <details class="assumptions">
+            <summary>Assumptions &amp; limits</summary>
+            <p>Amounts are kept in whole paise or centavos. Each line is quantity × rate rounded half-up to the minor unit; tax is the rate you enter applied once to the subtotal and rounded the same way. A blank quantity counts as 1.</p>
+            <p>The tax rate is yours to enter — the tool does not decide whether GST or VAT applies to you, or at what rate. Check current rules. It prints one tax line and does not split CGST/SGST/IGST.</p>
+            <p>This is a payment request, not a statutory tax document. It does not produce a GST e-invoice, and in the Philippines it is not a BIR-registered invoice — issue your official invoice or receipt the way you are registered to.</p>
+            <p>Whether the reference shows up on your side depends on the customer's app and your bank. That is why the reference is also printed on the invoice for the customer to type, and why matching accepts it with or without dashes and spaces.</p>
+            <p>A reference matches only as a whole word (or neighbouring words joined), so <code>INV1</code> is never found inside <code>INV12</code>. Matching does not read amounts for you beyond checking whether the invoice total appears on the same line.</p>
+            <p>The invoice link contains the invoice itself (in the part after <code>#</code>, which browsers do not send to the web server). Anyone who has the link can read the invoice. Nothing is uploaded and the tool makes no network calls.</p>
+            <p>The tool cannot confirm that a payment happened — only your bank or wallet can. "Paid" is a mark you set.</p>
+          </details>
+
+          <div class="note">Send yourself the first invoice and pay a small amount to check that the payee name, amount and reference arrive the way you expect.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/qr.js"></script>
+  <script src="assets/pay.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
