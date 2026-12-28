@@ -52,6 +52,7 @@ the invoice and on the bank line.
 | **BSP QR Ph** (the Philippine national QR standard, built on the **EMVCo merchant-presented QR** specification) | Parses the merchant's own QR text as EMV TLV, checks the checksum, sets transaction amount (tag **54**), writes the reference label in the additional-data field (tag **62**, sub-field **05**), and recomputes the CRC in tag **63**. Point-of-initiation (tag 01), currency (53), country (58) and the account templates (26–51) are left as the issuer wrote them. |
 | **CRC-16/CCITT-FALSE** (poly `0x1021`, init `0xFFFF`), as EMVCo requires for tag 63 | Implemented and tested against the standard check value for `"123456789"` and against the EMVCo specification's own worked example. |
 | **ISO 4217** currency codes | `INR` / `PHP` in the UPI link; the pasted QR's own tag 53 is never rewritten. |
+| **Ease of Paying Taxes Act (RA 11976)**, in force 22 January 2024, implementing rules from 27 April 2024 — [lawphil.net](https://lawphil.net/statutes/repacts/ra2024/ra_11976_2024.html), read 22 Dec 2026 | Nothing is computed. The tool tells PH users this page is a payment request and that the BIR-registered invoice (not an official receipt) is the document that supports the sale. |
 | GST (IN) / VAT (PH) | **Not** decided for you. The tax label and rate are your inputs, labelled *check current rules*. One tax line only — no CGST/SGST/IGST split, no section or form numbers. |
 
 No rate, threshold or form number is hard-coded anywhere in this tool.
@@ -76,8 +77,10 @@ node --test
 
 - **It cannot confirm a payment.** Only your bank or wallet can. *Paid* is a mark you set.
 - **It is not a statutory tax document.** It does not produce a GST e-invoice and it is not
-  a BIR-registered invoice or official receipt — keep issuing those the way you are
-  registered to. Treat this as a payment request.
+  a BIR-registered invoice — keep issuing your BIR-registered invoice for each sale. Under the
+  Ease of Paying Taxes Act (RA 11976) the invoice supports a sale of goods or services; an
+  official receipt no longer does, and your client cannot claim input VAT on one. Treat this
+  as a payment request.
 - **Whether the reference reaches your statement depends on the customer's app and your
   bank.** That is why the reference is also printed on the invoice for the customer to
   type, and why matching accepts it with or without dashes and spaces.
